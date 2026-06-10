@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Real Job Finder — Find Jobs Worldwide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0D0D0D;--paper:#F5F4F0;--mid:#6B6B6B;--rule:#E2E0D8;
+  --accent:#2563EB;--accent2:#7C3AED;--card:#fff;--radius:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+.hero{background:var(--ink);color:#fff;padding:54px 24px 88px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 55% at 50% -5%,#2563EB26 0%,transparent 70%),
+             radial-gradient(ellipse 40% 40% at 90% 110%,#7C3AED18 0%,transparent 60%);pointer-events:none}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,6vw,3.8rem);font-weight:800;
+  line-height:1.08;letter-spacing:-.025em;margin-bottom:14px}
+.hero h1 em{font-style:normal;background:linear-gradient(130deg,#60a5fa,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:.98rem;color:#ffffffaa;max-width:460px;margin:0 auto 32px;line-height:1.65}
+.hero-chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.chip{background:#ffffff0d;border:1px solid #ffffff15;border-radius:100px;padding:7px 16px;font-size:.76rem;color:#ffffffbb}
+.chip strong{color:#fff}
+
+/* SEARCH CARD */
+.sw{max-width:900px;margin:-46px auto 0;padding:0 18px;position:relative;z-index:10}
+.sc{background:var(--card);border-radius:22px;box-shadow:0 28px 72px #00000018,0 0 0 1px #00000008;padding:34px}
+.ct{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:24px;display:flex;align-items:center;gap:10px}
+
+.g4{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:720px){.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.g4,.g2{grid-template-columns:1fr}}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:.71rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mid)}
+.field input,.field select{background:var(--paper);border:1.5px solid var(--rule);border-radius:10px;
+  padding:11px 14px;font-size:.93rem;font-family:'Inter',sans-serif;color:var(--ink);outline:none;
+  transition:border-color .18s,box-shadow .18s;appearance:none;-webkit-appearance:none}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #2563eb16}
+.sw2{position:relative}
+.sw2::after{content:'▾';position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mid);font-size:.82rem}
+
+.qrow{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.ql{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mid);white-space:nowrap}
+.qt{background:var(--paper);border:1.5px solid var(--rule);border-radius:100px;padding:5px 13px;
+  font-size:.78rem;font-weight:500;cursor:pointer;color:var(--mid);transition:all .15s;
+  white-space:nowrap;font-family:'Inter',sans-serif}
+.qt:hover,.qt.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.sbtn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;
+  border-radius:12px;padding:15px;font-size:1rem;font-weight:700;font-family:'Syne',sans-serif;
+  cursor:pointer;letter-spacing:.02em;transition:transform .14s,box-shadow .14s;box-shadow:0 4px 22px #2563eb2a}
+.sbtn:hover{transform:translateY(-2px);box-shadow:0 10px 32px #2563eb38}
+.sbtn:active{transform:translateY(0)}
+
+/* RESULTS */
+.rs{max-width:900px;margin:44px auto 80px;padding:0 18px}
+.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:8px}
+.rt{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800}
+.rc{font-size:.77rem;color:var(--mid);background:var(--rule);padding:4px 13px;border-radius:100px}
+
+.glabel{display:flex;align-items:center;gap:10px;margin:28px 0 13px}
+.glabel h4{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--mid);white-space:nowrap}
+.gline{flex:1;height:1px;background:var(--rule)}
+
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+
+.scard{background:var(--card);border:1.5px solid var(--rule);border-radius:var(--radius);
+  padding:18px 20px;display:flex;flex-direction:column;gap:10px;
+  transition:border-color .18s,box-shadow .18s,transform .18s;
+  text-decoration:none;color:inherit;position:relative;overflow:hidden}
+.scard:hover{border-color:var(--accent);box-shadow:0 10px 36px #2563eb12;transform:translateY(-3px)}
+
+.stop{display:flex;align-items:center;gap:12px}
+.sico{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.sname{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem}
+.sreg{font-size:.7rem;color:var(--mid);margin-top:3px}
+.badge{display:inline-block;padding:2px 8px;border-radius:100px;font-size:.66rem;font-weight:700;letter-spacing:.03em}
+.bpk{background:#dcfce7;color:#15803d}.bin{background:#ffedd5;color:#c2410c}
+.bus{background:#dbeafe;color:#1d4ed8}.buk{background:#ede9fe;color:#6d28d9}
+.bae{background:#fee2e2;color:#b91c1c}.bgl{background:#e0f2fe;color:#0369a1}
+.bca{background:#d1fae5;color:#065f46}.bau{background:#fef3c7;color:#92400e}
+
+.sdesc{font-size:.79rem;color:var(--mid);line-height:1.52}
+.scta{display:inline-flex;align-items:center;gap:5px;font-size:.77rem;font-weight:700;color:var(--accent);margin-top:auto}
+.scta svg{transition:transform .16s}
+.scard:hover .scta svg{transform:translateX(4px)}
+
+.intro{text-align:center;padding:64px 20px}
+.intro .ii{font-size:3.5rem;opacity:.18;margin-bottom:16px}
+.intro h4{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:8px}
+.intro p{font-size:.84rem;color:var(--mid);max-width:320px;margin:0 auto;line-height:1.6}
+
+.how{background:var(--ink);color:#fff;padding:64px 24px;text-align:center}
+.how h2{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;margin-bottom:44px}
+.steps{display:flex;justify-content:center;gap:36px;flex-wrap:wrap;max-width:720px;margin:0 auto}
+.step{flex:1;min-width:160px;max-width:185px}
+.snum{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;margin:0 auto 12px}
+.step h4{font-family:'Syne',sans-serif;font-size:.86rem;font-weight:700;margin-bottom:6px}
+.step p{font-size:.77rem;color:#ffffffaa;line-height:1.55}
+
+footer{text-align:center;padding:22px;font-size:.75rem;color:var(--mid);border-top:1px solid var(--rule)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:shake .28s ease}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <h1>Real Job Finder<br/><em>Find Jobs Worldwide</em></h1>
+  <p>Type any job title, select your country — get **direct links** to every major job platform.</p>
+  <div class="hero-chips">
+    <div class="chip">🇵🇰 <strong>Pakistan</strong> · All Provinces</div>
+    <div class="chip">🇮🇳 <strong>India</strong> · All States</div>
+    <div class="chip">🌍 <strong>Multiple Countries</strong></div>
+  </div>
+</section>
+
+<div class="sw">
+  <div class="sc">
+    <div class="ct"><span>🔍</span> Search Jobs</div>
+    <div class="g4">
+      <div class="field" style="grid-column:span 2">
+        <label>Job Title / Skills</label>
+        <input type="text" id="jobTitle" placeholder="e.g. Police Officer, Software Engineer, Doctor, Teacher…"/>
+      </div>
+      <div class="field">
+        <label>Country</label>
+        <div class="sw2">
+          <select id="country" onchange="onCountryChange()">
+            <option value="all">🌍 All Countries</option>
+            <option value="pk">🇵🇰 Pakistan</option>
+            <option value="in">🇮🇳 India</option>
+            <option value="us">🇺🇸 USA</option>
+            <option value="uk">🇬🇧 UK</option>
+            <option value="ae">🇦🇪 UAE</option>
+            <option value="sa">🇸🇦 Saudi Arabia</option>
+            <option value="ca">🇨🇦 Canada</option>
+            <option value="au">🇦🇺 Australia</option>
+            <option value="de">🇩🇪 Germany</option>
+            <option value="remote">💻 Remote</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Province / State</label>
+        <div class="sw2">
+          <select id="state">
+            <option value="">Any Location</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="field">
+        <label>City (optional)</label>
+        <input type="text" id="city" placeholder="e.g. Karachi, Lahore, Mumbai…"/>
+      </div>
+      <div class="field">
+        <label>Experience Level</label>
+        <div class="sw2">
+          <select id="exp">
+            <option value="">Any Level</option>
+            <option value="fresher">Fresh / Entry Level</option>
+            <option value="junior">Junior (1–2 yrs)</option>
+            <option value="mid">Mid Level (3–5 yrs)</option>
+            <option value="senior">Senior (5+ yrs)</option>
+            <option value="manager">Manager / Lead</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="qrow">
+      <span class="ql">Quick:</span>
+      <button class="qt" onclick="setTag(this,'Police Officer')">👮 Police</button>
+      <button class="qt" onclick="setTag(this,'Software Engineer')">💻 Software Engineer</button>
+      <button class="qt" onclick="setTag(this,'Doctor')">🩺 Doctor</button>
+      <button class="qt" onclick="setTag(this,'Teacher')">📚 Teacher</button>
+      <button class="qt" onclick="setTag(this,'Nurse')">🏥 Nurse</button>
+      <button class="qt" onclick="setTag(this,'Accountant')">📊 Accountant</button>
+    </div>
+    <button class="sbtn" onclick="searchJobs()">🔎 Find Jobs Directly →</button>
+  </div>
+</div>
+
+<div class="rs">
+  <div class="intro" id="introBox">
+    <div class="ii">💼</div>
+    <h4>Your next job is one search away</h4>
+    <p>Direct links to all major platforms + expanded Pakistan & India coverage.</p>
+  </div>
+  <div id="resultsWrap" style="display:none">
+    <div class="rh">
+      <div class="rt" id="resTitle">Results</div>
+      <div class="rc" id="resCount">0 platforms</div>
+    </div>
+    <div id="groupsContainer"></div>
+  </div>
+</div>
+
+<section class="how">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><div class="snum">1</div><h4>Enter Job Title</h4><p>Type any job</p></div>
+    <div class="step"><div class="snum">2</div><h4>Pick Country & Location</h4><p>Select province/city</p></div>
+    <div class="step"><div class="snum">3</div><h4>Apply Instantly</h4><p>Direct links to real jobs</p></div>
+  </div>
+</section>
+
+<footer>Real Job Finder &nbsp;·&nbsp; Direct Search · Always Free</footer>
+
+<script>
+const states = {
+  pk:['Punjab','Sindh','Khyber Pakhtunkhwa (KPK)','Balochistan','Islamabad (ICT)','Gilgit-Baltistan','Azad Kashmir (AJK)'],
+  in:['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'],
+  us:['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'],
+  uk:['England','Scotland','Wales','Northern Ireland'],
+  ae:['Dubai','Abu Dhabi','Sharjah','Ajman','Ras Al Khaimah','Fujairah','Umm Al Quwain'],
+  sa:['Riyadh','Makkah','Madinah','Eastern Province'],
+  ca:['Ontario','Quebec','British Columbia','Alberta'],
+  au:['New South Wales','Victoria','Queensland','Western Australia'],
+  de:['Berlin','Bavaria','Baden-Württemberg','North Rhine-Westphalia'],
+  remote:['Remote / Anywhere'],
+  all:[]
+};
+
+function onCountryChange(){
+  const c = document.getElementById('country').value;
+  const sel = document.getElementById('state');
+  sel.innerHTML = '<option value="">Any Location</option>';
+  (states[c]||[]).forEach(s => {
+    const o = document.createElement('option');
+    o.value = s; o.textContent = s; sel.appendChild(o);
+  });
+}
+
+function setTag(el,t){
+  document.getElementById('jobTitle').value = t;
+  document.querySelectorAll('.qt').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+const E = s => encodeURIComponent(s || '');
+
+function buildDirectURL(site, q, loc = '') {
+  if (site.includes('rozee.pk')) return `https://rozee.pk/search?k=${E(q)}`;
+  if (site.includes('naukri.com')) return `https://www.naukri.com/\( {E(q)}-jobs-in- \){E(loc)}`;
+  if (site.includes('indeed')) return `\( {site}/jobs?q= \){E(q)}&l=${E(loc)}`;
+  if (site.includes('bayt.com')) return `https://www.bayt.com/en/pakistan/jobs/${E(q)}/`;
+  return `\( {site}?q= \){E(q)}`;
+}
+
+function buildGroups(title, country, state, city, exp){
+  const loc = [city, state].filter(Boolean).join(', ');
+  const expTxt = {fresher:'fresher', junior:'junior', mid:'experienced', senior:'senior', manager:'manager'}[exp] || '';
+  const q = [title, expTxt].filter(Boolean).join(' ');
+
+  const groups = [];
+
+  if(['pk','all'].includes(country)){
+    groups.push({label:'🇵🇰 Pakistan Job Platforms', cls:'pk', sites:[
+      {name:'Rozee.pk', ico:'🇵🇰', bg:'#dcfce7', badge:'bpk', region:'Pakistan — #1', desc:'Largest job portal in Pakistan', url: buildDirectURL('https://rozee.pk', q, loc)},
+      {name:'JobsAlert.pk', ico:'🔔', bg:'#ffe4e6', badge:'bpk', region:'Daily Alerts', desc:'Govt, Army, Police & Private Jobs', url: `https://jobsalert.pk/?s=${E(q)}`},
+      {name:'Mustakbil.com', ico:'💼', bg:'#dbeafe', badge:'bpk', region:'Pakistan', desc:'IT, Engineering & Corporate', url: `https://mustakbil.com/search?query=${E(q)}`},
+      {name:'Paperpk.com', ico:'📰', bg:'#fef9c3', badge:'bpk', region:'Newspaper Jobs', desc:'Jang, Dawn, Express Ads', url: `https://paperpk.com/jobs/?q=${E(q)}`},
+      {name:'Jobz.pk', ico:'📋', bg:'#fef3c7', badge:'bpk', region:'Pakistan', desc:'All Government & Private Jobs', url: `https://jobz.pk/search.php?q=${E(q)}`},
+      {name:'Brightspyre', ico:'🌟', bg:'#ede9fe', badge:'bpk', region:'Premium', desc:'Verified Employers', url: `https://brightspyre.com/jobs?search=${E(q)}`},
+      {name:'JobsCity.pk', ico:'🏙️', bg:'#f0fdf4', badge:'bpk', region:'City-wise', desc:'Jobs in all cities', url: `https://jobscity.pk/jobs?search=${E(q)}`},
+      {name:'PakistanJobs.pk', ico:'🇵🇰', bg:'#dcfce7', badge:'bpk', region:'Pakistan', desc:'Fresh Daily Postings', url: `https://pakistanjobs.pk/?s=${E(q)}`},
+      {name:'Jang Jobs', ico:'📰', bg:'#fee2e2', badge:'bpk', region:'Newspaper', desc:'Jang Classifieds', url: `https://jang.com.pk/jobs?q=${E(q)}`}
+    ]});
+  }
+
+  if(['in','all'].includes(country)){
+    groups.push({label:'🇮🇳 India Job Platforms', cls:'in', sites:[
+      {name:'Naukri.com', ico:'🇮🇳', bg:'#ffedd5', badge:'bin', region:'India — #1', desc:'Millions of jobs', url: buildDirectURL('https://www.naukri.com', q, loc)},
+      {name:'Indeed India', ico:'🔍', bg:'#dbeafe', badge:'bin', region:'India', desc:'Daily fresh listings', url: `https://in.indeed.com/jobs?q=\( {E(q)}&l= \){E(loc)}`},
+      {name:'Shine.com', ico:'✨', bg:'#f0fdf4', badge:'bin', region:'India', desc:'All sectors & levels', url: `https://www.shine.com/job-search/${E(q)}`},
+      {name:'TimesJobs', ico:'⏰', bg:'#fef9c3', badge:'bin', region:'India', desc:'Times of India', url: `https://www.timesjobs.com/jobs/${E(q)}`},
+      {name:'Monster India', ico:'👾', bg:'#fce7f3', badge:'bin', region:'India', desc:'Global + Local', url: `https://www.monsterindia.com/search/${E(q)}`},
+      {name:'Apna.co', ico:'📱', bg:'#dcfce7', badge:'bin', region:'Quick Hiring', desc:'Blue collar & entry level', url: `https://apna.co/jobs/${E(q)}`},
+      {name:'Sarkari Result', ico:'🏛️', bg:'#fef3c7', badge:'bin', region:'Govt Jobs', desc:'All government notifications', url: `https://www.sarkariresult.com/search.php?q=${E(q)}`},
+      {name:'FreeJobAlert', ico:'🔔', bg:'#e0f2fe', badge:'bin', region:'Job Alerts', desc:'Daily govt & private alerts', url: `https://www.freejobalert.com/search/?q=${E(q)}`}
+    ]});
+  }
+
+  if(['us','all'].includes(country)){
+    groups.push({label:'🇺🇸 USA Job Platforms', cls:'us', sites:[
+      {name:'Indeed USA', ico:'🇺🇸', bg:'#dbeafe', badge:'bus', region:'USA — #1', desc:'Millions of listings', url: `https://www.indeed.com/jobs?q=\( {E(q)}&l= \){E(loc)}`},
+      {name:'LinkedIn Jobs', ico:'💼', bg:'#e0f2fe', badge:'bus', region:'Global', desc:'Professional network', url: `https://www.linkedin.com/jobs/search/?keywords=\( {E(q)}&location= \){E(loc)}`},
+      {name:'Glassdoor', ico:'🌟', bg:'#f0fdf4', badge:'bus', region:'USA', desc:'Jobs + Company Reviews', url: `https://www.glassdoor.com/Job/jobs.htm?sc.keyword=${E(q)}`},
+      {name:'ZipRecruiter', ico:'⚡', bg:'#ede9fe', badge:'bus', region:'United States', desc:'One-click apply', url: `https://www.ziprecruiter.com/jobs/search?search=${E(q)}`},
+    ]});
+  }
+
+  if(['uk','all'].includes(country)){
+    groups.push({label:'🇬🇧 UK Job Platforms', cls:'uk', sites:[
+      {name:'Reed.co.uk', ico:'🇬🇧', bg:'#ede9fe', badge:'buk', region:'UK — #1', desc:'Biggest UK job board', url: `https://www.reed.co.uk/jobs/${E(q)}`},
+      {name:'Indeed UK', ico:'🔍', bg:'#dbeafe', badge:'buk', region:'UK', desc:'Fresh listings', url: `https://uk.indeed.com/jobs?q=\( {E(q)}&l= \){E(loc)}`},
+    ]});
+  }
+
+  if(['ae','all'].includes(country)){
+    groups.push({label:'🇦🇪 UAE Job Platforms', cls:'ae', sites:[
+      {name:'Bayt.com', ico:'🇦🇪', bg:'#fee2e2', badge:'bae', region:'UAE — #1', desc:'MENA top portal', url: `https://www.bayt.com/en/uae/jobs/${E(q)}/`},
+      {name:'GulfTalent', ico:'🌴', bg:'#fef9c3', badge:'bae', region:'Gulf', desc:'Professional roles', url: `https://www.gulftalent.com/jobs/search?keywords=${E(q)}`},
+    ]});
+  }
+
+  if(['sa','all'].includes(country)){
+    groups.push({label:'🇸🇦 Saudi Arabia Job Platforms', cls:'ae', sites:[
+      {name:'Bayt Saudi', ico:'🇸🇦', bg:'#fee2e2', badge:'bae', region:'Saudi Arabia', desc:'Top portal in KSA', url: `https://www.bayt.com/en/saudi-arabia/jobs/${E(q)}/`},
+    ]});
+  }
+
+  if(['remote','all'].includes(country)){
+    groups.push({label:'💻 Remote Jobs', cls:'gl', sites:[
+      {name:'We Work Remotely', ico:'🌐', bg:'#f0fdf4', badge:'bgl', region:'Remote Worldwide', desc:'Best remote tech jobs', url: `https://weworkremotely.com/remote-jobs/search?term=${E(q)}`},
+      {name:'Remote.co', ico:'🚀', bg:'#dcfce7', badge:'bgl', region:'Remote Worldwide', desc:'Curated remote jobs', url: `https://remote.co/remote-jobs/search/?search_keywords=${E(q)}`},
+      {name:'LinkedIn Remote', ico:'💼', bg:'#dbeafe', badge:'bgl', region:'Remote Worldwide', desc:'Remote opportunities globally', url: `https://www.linkedin.com/jobs/search/?keywords=${E(q)}&location=Worldwide&f_WT=2`},
+    ]});
+  }
+
+  if(country !== 'remote'){
+    groups.push({label:'🌍 Global Platforms', cls:'gl', sites:[
+      {name:'LinkedIn', ico:'💼', bg:'#dbeafe', badge:'bgl', region:'Worldwide', desc:'Best for career growth', url: `https://www.linkedin.com/jobs/search/?keywords=\( {E(q)}&location= \){E(loc)}`},
+      {name:'Indeed Global', ico:'🔍', bg:'#f0fdf4', badge:'bgl', region:'All Countries', desc:'Search worldwide', url: `https://www.indeed.com/jobs?q=\( {E(q)}&l= \){E(loc)}`},
+    ]});
+  }
+
+  return groups;
+}
+
+function renderCard(s){
+  const a = document.createElement('a');
+  a.href = s.url; 
+  a.target = '_blank'; 
+  a.rel = 'noopener noreferrer';
+  a.className = 'scard';
+  a.innerHTML = `
+    <div class="stop">
+      <div class="sico" style="background:\( {s.bg}"> \){s.ico}</div>
+      <div>
+        <div class="sname">${s.name}</div>
+        <div class="sreg"><span class="badge \( {s.badge}"> \){s.region}</span></div>
+      </div>
+    </div>
+    <div class="sdesc">${s.desc}</div>
+    <div class="scta">Search on ${s.name} <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>`;
+  return a;
+}
+
+function searchJobs(){
+  const title = document.getElementById('jobTitle').value.trim();
+  const country = document.getElementById('country').value;
+  const state = document.getElementById('state').value;
+  const city = document.getElementById('city').value.trim();
+  const exp = document.getElementById('exp').value;
+
+  if(!title){
+    const inp = document.getElementById('jobTitle');
+    inp.classList.add('shake'); 
+    inp.style.borderColor='#ef4444'; 
+    inp.focus();
+    setTimeout(()=>{inp.classList.remove('shake'); inp.style.borderColor=''}, 1200);
+    return;
+  }
+
+  const groups = buildGroups(title, country, state, city, exp);
+  const container = document.getElementById('groupsContainer');
+  container.innerHTML = '';
+  let total = 0;
+
+  groups.forEach(g => {
+    total += g.sites.length;
+    const lbl = document.createElement('div');
+    lbl.className = 'glabel';
+    lbl.innerHTML = `<h4>${g.label}</h4><div class="gline"></div>`;
+    container.appendChild(lbl);
+
+    const grid = document.createElement('div');
+    grid.className = `sgrid ${g.cls}`;
+    g.sites.forEach((s,i) => {
+      const card = renderCard(s);
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(10px)';
+      grid.appendChild(card);
+      setTimeout(() => {
+        card.style.transition = 'opacity .26s ease, transform .26s ease';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, i*45);
+    });
+    container.appendChild(grid);
+  });
+
+  const cLabel = {all:'Worldwide',pk:'Pakistan',in:'India',us:'USA',uk:'UK',ae:'UAE',sa:'Saudi Arabia',ca:'Canada',au:'Australia',de:'Germany',remote:'Remote'}[country] || 'Worldwide';
+  document.getElementById('resTitle').textContent = `"${title}" — ${cLabel}`;
+  document.getElementById('resCount').textContent = `${total} platforms`;
+  document.getElementById('introBox').style.display = 'none';
+  document.getElementById('resultsWrap').style.display = 'block';
+  document.getElementById('resultsWrap').scrollIntoView({behavior:'smooth'});
+}
+
+document.addEventListener('keydown', ev => { if(ev.key==='Enter') searchJobs(); });
+onCountryChange();
+</script>
+</body>
+</html>
